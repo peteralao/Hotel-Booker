@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "Animations and page transitions for a premium feel"
+  "date-fns": "Date formatting and manipulation for bookings"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation resolver for forms"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/hotel-booking/public/images/hero-luxury.png"
+    description: "A wide, cinematic, photorealistic shot of an ultra-luxury hotel lobby with warm golden lighting, marble floors, modern elegant furniture, and high ceilings."
+    aspect_ratio: "16:9"
+  - path: "artifacts/hotel-booking/public/images/admin-bg.png"
+    description: "Abstract subtle dark textured background with faint gold geometric lines, luxurious and minimal."
+    aspect_ratio: "16:9"
+
+notes:
+  - "Assuming Orval hooks from @workspace/api-client-react are fully typed and available."
+  - "Using wouter for client-side routing."
+  - "Implementing full CRUD for admin based on OpenAPI spec."

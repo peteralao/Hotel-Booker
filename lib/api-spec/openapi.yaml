@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hotel Booking API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: rooms
+    description: Room operations
+  - name: bookings
+    description: Booking operations
+  - name: amenities
+    description: Amenity operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,310 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /rooms:
+    get:
+      operationId: getRooms
+      tags: [rooms]
+      summary: List all rooms
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: capacity
+          in: query
+          schema:
+            type: integer
+        - name: available
+          in: query
+          schema:
+            type: boolean
+        - name: checkIn
+          in: query
+          schema:
+            type: string
+        - name: checkOut
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Room"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomInput"
+      responses:
+        "201":
+          description: Created room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{id}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get a room by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "404":
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateRoom
+      tags: [rooms]
+      summary: Update a room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoomInput"
+      responses:
+        "200":
+          description: Updated room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    delete:
+      operationId: deleteRoom
+      tags: [rooms]
+      summary: Delete a room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /rooms/{id}/availability:
+    get:
+      operationId: checkRoomAvailability
+      tags: [rooms]
+      summary: Check room availability
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: checkIn
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: checkOut
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Availability status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+
+  /bookings:
+    get:
+      operationId: getBookings
+      tags: [bookings]
+      summary: List all bookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: guestEmail
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingInput"
+      responses:
+        "201":
+          description: Created booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Room not available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingInput"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/cancel:
+    post:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancelled booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /amenities:
+    get:
+      operationId: getAmenities
+      tags: [amenities]
+      summary: List all amenities
+      responses:
+        "200":
+          description: List of amenities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Amenity"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [bookings]
+      summary: Get hotel statistics
+      responses:
+        "200":
+          description: Hotel statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotelStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +343,311 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    Amenity:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: string
+      required:
+        - id
+        - name
+        - icon
+
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [standard, deluxe, suite, penthouse]
+        description:
+          type: string
+        pricePerNight:
+          type: number
+        capacity:
+          type: integer
+        size:
+          type: number
+        floor:
+          type: integer
+        imageUrl:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        isAvailable:
+          type: boolean
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - type
+        - description
+        - pricePerNight
+        - capacity
+        - size
+        - floor
+        - imageUrl
+        - images
+        - amenities
+        - isAvailable
+        - rating
+        - reviewCount
+        - createdAt
+
+    CreateRoomInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [standard, deluxe, suite, penthouse]
+        description:
+          type: string
+        pricePerNight:
+          type: number
+        capacity:
+          type: integer
+        size:
+          type: number
+        floor:
+          type: integer
+        imageUrl:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - type
+        - description
+        - pricePerNight
+        - capacity
+        - size
+        - floor
+        - imageUrl
+
+    UpdateRoomInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [standard, deluxe, suite, penthouse]
+        description:
+          type: string
+        pricePerNight:
+          type: number
+        capacity:
+          type: integer
+        size:
+          type: number
+        floor:
+          type: integer
+        imageUrl:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        isAvailable:
+          type: boolean
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        room:
+          $ref: "#/components/schemas/Room"
+        guestName:
+          type: string
+        guestEmail:
+          type: string
+        guestPhone:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: string
+        nights:
+          type: integer
+        adults:
+          type: integer
+        children:
+          type: integer
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, checked_in, checked_out, cancelled]
+        specialRequests:
+          type: string
+        confirmationCode:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - roomId
+        - guestName
+        - guestEmail
+        - guestPhone
+        - checkIn
+        - checkOut
+        - nights
+        - adults
+        - children
+        - totalPrice
+        - status
+        - confirmationCode
+        - createdAt
+
+    CreateBookingInput:
+      type: object
+      properties:
+        roomId:
+          type: integer
+        guestName:
+          type: string
+        guestEmail:
+          type: string
+        guestPhone:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: string
+        adults:
+          type: integer
+        children:
+          type: integer
+        specialRequests:
+          type: string
+      required:
+        - roomId
+        - guestName
+        - guestEmail
+        - guestPhone
+        - checkIn
+        - checkOut
+        - adults
+
+    UpdateBookingInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, checked_in, checked_out, cancelled]
+        specialRequests:
+          type: string
+        guestName:
+          type: string
+        guestEmail:
+          type: string
+        guestPhone:
+          type: string
+
+    AvailabilityResponse:
+      type: object
+      properties:
+        available:
+          type: boolean
+        roomId:
+          type: integer
+        checkIn:
+          type: string
+        checkOut:
+          type: string
+        conflictingBookings:
+          type: integer
+      required:
+        - available
+        - roomId
+        - checkIn
+        - checkOut
+        - conflictingBookings
+
+    HotelStats:
+      type: object
+      properties:
+        totalRooms:
+          type: integer
+        availableRooms:
+          type: integer
+        totalBookings:
+          type: integer
+        pendingBookings:
+          type: integer
+        confirmedBookings:
+          type: integer
+        checkedInBookings:
+          type: integer
+        cancelledBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        averageOccupancy:
+          type: number
+      required:
+        - totalRooms
+        - availableRooms
+        - totalBookings
+        - pendingBookings
+        - confirmedBookings
+        - checkedInBookings
+        - cancelledBookings
+        - totalRevenue
+        - averageOccupancy
